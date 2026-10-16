@@ -120,8 +120,7 @@ async function handleActivityCreateOrUpdate(event: any) {
     const activity = await fetchStravaActivity(connection.access_token, activityId);
 
     if (!activity) {
-      console.log('Failed to fetch activity:', activityId);
-      return;
+      throw new Error(`Strava returned no activity data for ${activityId}`);
     }
 
     // Only save running activities
@@ -161,23 +160,20 @@ async function handleActivityDelete(event: any) {
  * Fetch activity details from Strava API
  */
 async function fetchStravaActivity(accessToken: string, activityId: number) {
-  try {
-    const response = await fetch(
-      `https://www.strava.com/api/v3/activities/${activityId}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Strava API error: ${response.status}`);
+  const response = await fetch(
+    `https://www.strava.com/api/v3/activities/${activityId}`,
+    {
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+      },
     }
+  );
 
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching activity from Strava:', error);
-    return null;
+  // Propagate failures to POST so Strava can retry the event instead of
+  // receiving a successful acknowledgment for an activity we never saved.
+  if (!response.ok) {
+    throw new Error(`Strava API error: ${response.status}`);
   }
+
+  return await response.json();
 }

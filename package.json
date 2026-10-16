@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:webhook": "node --require tsx/cjs --experimental-test-module-mocks --test tests/strava-webhook.test.mjs"
   },
   "dependencies": {
     "date-fns": "^4.1.0",
