@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { fetchActivitiesInRange, StravaApiError } = require('../lib/strava/api.ts');
+const { fetchActivitiesInRange, StravaApiError, RUNNING_TYPES } = require('../lib/strava/api.ts');
 
 function page(count, startId, type = 'Run') {
   return Array.from({ length: count }, (_, i) => ({ id: startId + i, type }));
@@ -51,18 +51,28 @@ test('stops at maxPages even if pages stay full', async (t) => {
   assert.equal(runs.length, 600);
 });
 
-test('keeps only Run, TrailRun and VirtualRun', async (t) => {
+test('keeps Run, TrailRun, VirtualRun, Walk and Hike only', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => Response.json([
     { id: 1, type: 'Run' },
     { id: 2, type: 'Ride' },
     { id: 3, type: 'TrailRun' },
     { id: 4, type: 'Swim' },
     { id: 5, type: 'VirtualRun' },
+    { id: 6, type: 'Walk' },
+    { id: 7, type: 'Hike' },
+    { id: 8, type: 'EBikeRide' },
   ]));
 
   const runs = await fetchActivitiesInRange('tok', 0, 1);
 
-  assert.deepEqual(runs.map((r) => r.id), [1, 3, 5]);
+  assert.deepEqual(runs.map((r) => r.id), [1, 3, 5, 6, 7]);
+});
+
+test('RUNNING_TYPES includes walking types', () => {
+  for (const type of ['Run', 'TrailRun', 'VirtualRun', 'Walk', 'Hike']) {
+    assert.ok(RUNNING_TYPES.has(type), `${type} should be supported`);
+  }
+  assert.equal(RUNNING_TYPES.has('Ride'), false);
 });
 
 test('non-running activities still count toward a full page', async (t) => {

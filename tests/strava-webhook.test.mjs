@@ -79,7 +79,7 @@ test('null activity returns 500 without saving', async (t) => {
   assert.equal(saveActivity.mock.callCount(), 0);
 });
 
-for (const type of ['Run', 'TrailRun', 'VirtualRun']) {
+for (const type of ['Run', 'TrailRun', 'VirtualRun', 'Walk', 'Hike']) {
   test(`${type} is saved before returning 200`, async (t) => {
     const run = { ...activity, type };
     const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json(run));
@@ -110,12 +110,14 @@ test('missing connection is acknowledged without fetching or saving', async () =
   assert.equal(saveActivity.mock.callCount(), 0);
 });
 
-test('non-running activity is acknowledged without saving', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ ...activity, type: 'Ride' }));
-  const response = await POST(request());
-  assert.equal(response.status, 200);
-  assert.equal(saveActivity.mock.callCount(), 0);
-});
+for (const type of ['Ride', 'Swim', 'EBikeRide']) {
+  test(`unsupported ${type} activity is acknowledged without saving`, async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => Response.json({ ...activity, type }));
+    const response = await POST(request());
+    assert.equal(response.status, 200);
+    assert.equal(saveActivity.mock.callCount(), 0);
+  });
+}
 
 test('non-activity event is acknowledged without fetching or saving', async () => {
   const response = await POST(request('update', 'athlete'));

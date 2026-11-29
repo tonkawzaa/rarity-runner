@@ -6,6 +6,7 @@ import {
   deleteRunningActivity,
   isTokenExpired
 } from '@/lib/db/models/strava';
+import { RUNNING_TYPES } from '@/lib/strava/api';
 
 /**
  * Strava Webhook Handler
@@ -123,13 +124,12 @@ async function handleActivityCreateOrUpdate(event: any) {
       throw new Error(`Strava returned no activity data for ${activityId}`);
     }
 
-    // Only save running activities
-    const runningTypes = ['Run', 'TrailRun', 'VirtualRun'];
-    if (runningTypes.includes(activity.type)) {
+    // Only save supported activity types (runs, walks, hikes)
+    if (RUNNING_TYPES.has(activity.type)) {
       await saveRunningActivity(connection.user_id, activity);
-      console.log('Saved running activity:', activityId);
+      console.log('Saved supported activity:', activityId, activity.type);
     } else {
-      console.log('Skipped non-running activity:', activity.type);
+      console.log('Skipped unsupported activity:', activity.type);
     }
 
   } catch (error) {
