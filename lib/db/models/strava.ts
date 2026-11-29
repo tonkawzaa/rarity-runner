@@ -115,6 +115,20 @@ export const getStravaConnectionByUserId = cache(
 );
 
 /**
+ * Get Strava connection by user ID, bypassing cache.
+ * Use when the access/refresh token must be current (e.g. before calling Strava API).
+ */
+export async function getStravaConnectionFresh(
+  user_id: string
+): Promise<StravaConnection | null> {
+  const result = await pool.query<StravaConnection>(
+    'SELECT * FROM strava_connections WHERE user_id = $1',
+    [user_id]
+  );
+  return result.rows[0] || null;
+}
+
+/**
  * Delete Strava connection (disconnect)
  */
 export async function deleteStravaConnection(user_id: string): Promise<boolean> {
