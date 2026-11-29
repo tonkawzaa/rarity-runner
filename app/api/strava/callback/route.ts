@@ -1,22 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { upsertStravaConnection, saveRunningActivity } from '@/lib/db/models/strava';
 import { getUserById, getUserByEmail } from '@/lib/db/models/user';
+import { fetchActivitiesInRange } from '@/lib/strava/api';
 
-const RUNNING_TYPES = new Set(['Run', 'TrailRun', 'VirtualRun']);
+// 50 pages × 200 = up to 10,000 activities; stays well under Strava's 100 req / 15 min limit
+const MAX_BACKFILL_PAGES = 50;
 
 async function syncHistoricalActivities(userId: string, accessToken: string) {
-  const response = await fetch(
-    'https://www.strava.com/api/v3/athlete/activities?per_page=200&page=1',
-    { headers: { Authorization: `Bearer ${accessToken}` } }
-  );
-
-  if (!response.ok) {
-    console.error('Strava activities fetch failed:', response.status);
-    return;
-  }
-
-  const activities: any[] = await response.json();
-  const runs = activities.filter((a) => RUNNING_TYPES.has(a.type));
+  const now = Math.floor(Date.now() / 1000);
+  const runs = await fetchActivitiesInRange(accessToken, 0, now, MAX_BACKFILL_PAGES);
 
   await Promise.all(runs.map((activity) => saveRunningActivity(userId, activity)));
   console.log(`Backfilled ${runs.length} running activities for user ${userId}`);

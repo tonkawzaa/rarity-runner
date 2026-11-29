@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --require tsx/cjs --experimental-test-module-mocks --test tests/*.test.mjs",
     "test:webhook": "node --require tsx/cjs --experimental-test-module-mocks --test tests/strava-webhook.test.mjs"
   },
   "dependencies": {

@@ -13,6 +13,7 @@ import {
 import { getUserByEmail, getAllUsers } from "@/lib/db/models/user"
 import { formatPace } from "@/lib/utils"
 import { DisconnectButton } from "@/components/DisconnectButton"
+import { ResyncActivities } from "@/components/ResyncActivities"
 import { Leaderboard } from "@/components/Leaderboard"
 import { RecentActivities } from "@/components/RecentActivities"
 import { Members } from "@/components/Members"
@@ -106,6 +107,7 @@ export async function StatsAndActivitiesSection({
             </a>
           )}
         </div>
+        {stravaConnection && <ResyncActivities />}
       </AnimatedSection>
 
       {/* Stats Grid */}
