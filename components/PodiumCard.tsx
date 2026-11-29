@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { useState, memo } from "react";
+import { useState, useEffect, memo } from "react";
 
 type PodiumPosition = 1 | 2 | 3;
 
@@ -90,8 +90,16 @@ const ImageWithFallback = memo(function ImageWithFallback({
 }) {
   const [imgSrc, setImgSrc] = useState(src);
 
+  // Sync imgSrc whenever the src prop changes (e.g. tab switch changes which user is shown)
+  useEffect(() => {
+    setImgSrc(src);
+  }, [src]);
+
   return (
+    // key=imgSrc forces a fresh <img> element whenever the URL changes,
+    // which bypasses any browser-level cache of a previous 400 response
     <img
+      key={imgSrc}
       src={imgSrc}
       alt={alt}
       className={className}
@@ -156,7 +164,7 @@ export function PodiumCard({ thisMonth, lastMonth }: Readonly<PodiumCardProps>) 
 
               return (
                 <div 
-                  key={`${activeTab}-${user.position}`} 
+                  key={`${activeTab}-${user.position}-${user.image ?? 'no-img'}`} 
                   className="flex flex-col items-center"
                 >
                   {/* Pony Avatar */}

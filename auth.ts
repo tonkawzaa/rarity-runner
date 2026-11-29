@@ -1,6 +1,7 @@
 import NextAuth from "next-auth"
 import Google from "next-auth/providers/google"
 import { upsertUser } from "./lib/db/models/user"
+import { normalizeGoogleImageUrl } from "./lib/utils"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -15,11 +16,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // Save user to database after successful Google OAuth login
         if (user.email && user.id) {
           console.log('Saving user to database with Google ID:', user.id);
+
           const dbUser = await upsertUser({
             id: user.id,
             email: user.email,
             name: user.name,
-            image: user.image,
+            image: normalizeGoogleImageUrl(user.image),
             email_verified: profile?.email_verified as boolean || false,
           });
           // Overwrite user.id with the real DB id so the JWT token gets the correct value
