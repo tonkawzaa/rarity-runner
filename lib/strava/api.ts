@@ -2,7 +2,7 @@
  * Strava API helpers shared by OAuth callback and manual resync.
  */
 
-export const RUNNING_TYPES = new Set(['Run', 'TrailRun', 'VirtualRun']);
+export const RUNNING_TYPES = new Set(['Run', 'TrailRun', 'VirtualRun', 'Walk', 'Hike']);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type StravaActivity = Record<string, any>;
